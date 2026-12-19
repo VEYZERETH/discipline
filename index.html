@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Don’s Discipline</title>
+<meta name="claude:search" content="A personal daily discipline app for a student, trader and freelancer. It shows a timetable with alarms, a workout rep counter with timers, a structured trade journal that calculates R, and a notes journal for ideas and the day. Similar to a habit tracker plus trading journal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2457f5">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d6dce2;--acc:#2457f5;--accink:#fff;--good:#14804a;--bad:#c23b2e;--now:#e6edff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--ink:#e8edf2;--mute:#93a1ae;--line:#2a3643;--acc:#6f93ff;--accink:#0b1220;--good:#4cc784;--bad:#ff7d6e;--now:#1c2a4a}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--ink:#e8edf2;--mute:#93a1ae;--line:#2a3643;--acc:#6f93ff;--accink:#0b1220;--good:#4cc784;--bad:#ff7d6e;--now:#1c2a4a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;font-size:16px;line-height:1.4;padding:14px 14px 96px;max-width:560px;margin-inline:auto}
+h1{font-size:26px;font-weight:800;margin:6px 0 2px}
+h2{font-size:18px;margin:18px 0 8px}
+p{margin:4px 0}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+textarea{min-height:84px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--good);transition:width .3s}
+.blk{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);margin:8px 0}
+.blk.now{background:var(--now);border-color:var(--acc);border-width:2px}
+.blk.dn .nm{text-decoration:line-through;color:var(--mute)}
+.chk{min-width:44px;height:44px;border-radius:50%;padding:0;font-size:20px}
+.tm{font-weight:800;font-variant-numeric:tabular-nums;min-width:58px}
+.tm input{width:96px;padding:6px}
+.nm{font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;font-size:14px;border-radius:8px}
+nav button.on{background:var(--now);color:var(--acc);font-weight:800}
+.big{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;border:1px solid var(--line);font-size:13px}
+.w{color:var(--good);font-weight:800}.l{color:var(--bad);font-weight:800}
+.ex{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
+.ex.sel{border-color:var(--acc);border-width:2px}
+details{margin:8px 0}
+summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#ring{position:fixed;inset:0;background:rgba(10,16,24,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#ring div{background:var(--card);border-radius:16px;padding:24px;text-align:center;max-width:340px;width:100%}
+.guide li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="v"></div>
+<div id="ring"><div><h2 id="rt">Time</h2><p id="rd" class="mute"></p><button class="p" id="rx" style="width:100%;margin-top:12px">Got it</button></div></div>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dk=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let S={done:{},wk:{},trades:[],notes:[],times:{},alarm:false,min:false,fired:{}};
+try{const r=localStorage.getItem("dd1");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("dd1",JSON.stringify(S))}catch(e){}};
+
+const B=[
+{id:"wake",t:"05:45",n:"Wake up",d:"Make your bed, wash up, drink water."},
+{id:"wo",t:"06:00",n:"Workout",d:"Follow today’s plan in the Workout tab."},
+{id:"get",t:"06:50",n:"Shower and breakfast",d:"Get ready for the day."},
+{id:"pri",t:"07:30",n:"Review priorities",d:"Pick the 3 things that matter today."},
+{id:"cl1",t:"08:00",n:"Classes or focused work",d:"If a class is cancelled, use the time for assignments or a skill."},
+{id:"lun",t:"12:00",n:"Lunch and short break",d:"Eat, rest, reset."},
+{id:"cl2",t:"13:00",n:"Classes or assignments",d:"Focused work until 4 PM."},
+{id:"rest",t:"16:00",n:"Rest and eat",d:"Decompress for an hour."},
+{id:"inc",t:"17:00",n:"Powers Assets and income work",d:"Prospect 5 businesses, send 3–5 personal messages, work on one portfolio piece. Log money spent, replies and leads."},
+{id:"din",t:"18:30",n:"Dinner and personal time",d:"Switch off work."},
+{id:"stu",t:"19:30",n:"Study and skill building",d:"Read, learn, improve a skill."},
+{id:"rev",t:"20:30",n:"Review the day",d:"Log trades, write the day journal, set tomorrow’s priorities."},
+{id:"wd",t:"21:00",n:"Wind down",d:"Less screen time. Prepare for sleep."},
+{id:"slp",t:"22:00",n:"Sleep",d:"Lights out."}];
+const tOf=b=>S.times[b.id]||b.t;
+const mins=t=>{const[a,b]=t.split(":");return +a*60+ +b};
+
+const W={
+1:["Chest, shoulders, triceps",[["Push-ups",3,15],["Wide push-ups",3,10],["Pike push-ups",3,8],["Close-grip push-ups",2,10],["Decline push-ups (feet on a chair)",3,10]]],
+2:["Legs and glutes",[["Bodyweight squats",3,15],["Reverse lunges (each leg)",3,10],["Glute bridges",3,15],["Calf raises",3,20],["Wall sit",2,30,"s"],["Bulgarian split squats (each leg)",3,8]]],
+3:["Back and biceps",[["Backpack rows",3,12],["Backpack bicep curls",3,12],["Reverse snow angels",3,12],["Superman holds",3,20,"s"],["Prone W raises",2,12],["Backpack hammer curls",2,12]]],
+4:["Abs and recovery",[["Plank",3,40,"s"],["Reverse crunches",3,12],["Dead bugs (each side)",3,10],["Mountain climbers",2,20],["Hollow body hold",3,20,"s"]]],
+5:["Upper-body development",[["Push-ups",3,12],["Wide push-ups",2,10],["Backpack rows",3,12],["Pike push-ups",2,8],["Backpack curls",2,12],["Diamond push-ups",2,8]]],
+6:["Legs, abs, conditioning",[["Squats",3,15],["Reverse lunges (each leg)",2,10],["Glute bridges",2,15],["Reverse crunches",3,12],["Plank",2,40,"s"],["Bicycle crunches",3,20]]],
+0:["Rest and recovery",[]]};
+
+let tab="today",edit=false,wd=new Date().getDay(),ax=-1,rc=0,tf="all",nt="Idea",pdel=null;
+const nav=[["today","Today"],["wk","Workout"],["tr","Trades"],["jn","Journal"]];
+
+/* ---------- audio / alarms ---------- */
+let AC=null;
+function beep(n=3){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;const t=AC.currentTime+i*.45;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.4)}}catch(e){}
+try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}}
+function ring(title,desc){beep(5);$("#rt").textContent=title;$("#rd").textContent=desc;$("#ring").style.display="flex";
+try{if("Notification"in window&&Notification.permission==="granted")new Notification(title,{body:desc})}catch(e){}}
+$("#rx").onclick=()=>{$("#ring").style.display="none"};
+setInterval(()=>{if(!S.alarm)return;const n=new Date(),m=n.getHours()*60+n.getMinutes(),k=dk();
+B.forEach(b=>{const key=k+b.id;if(mins(tOf(b))===m&&!S.fired[key]){S.fired[key]=1;save();ring(tOf(b)+" · "+b.n,b.d)}});
+if(tab==="today"&&!edit)paintNow()},10000);
+
+/* ---------- timer ---------- */
+let T={end:0,left:0,run:false,label:"",tot:0};
+function startT(s,l){T={end:Date.now()+s*1000,left:s,run:true,label:l,tot:s};showT()}
+function showT(){const e=$("#tm");if(!e)return;if(T.run)T.left=Math.max(0,Math.round((T.end-Date.now())/1000));
+const h=Math.floor(T.left/3600),m=Math.floor(T.left%3600/60),s=T.left%60;
+e.textContent=(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(s).padStart(2,"0");
+const l=$("#tl");if(l)l.textContent=T.label||"Pick a time";const pb=$("#tp");if(pb)pb.style.width=(T.tot?100-T.left/T.tot*100:0)+"%"}
+setInterval(()=>{if(T.run){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));if(T.left<=0){T.run=false;beep(5);ring("Time’s up",T.label||"Timer finished")}}showT()},250);
+
+/* ---------- helpers ---------- */
+const doneCount=k=>B.filter(b=>(S.done[k]||{})[b.id]).length;
+function streak(){let n=0,d=new Date();const need=Math.ceil(B.length/2);
+if(doneCount(dk(d))<need)d.setDate(d.getDate()-1);
+while(doneCount(dk(d))>=need){n++;d.setDate(d.getDate()-1)}return n}
+function paintNow(){render()}
+
+/* ---------- views ---------- */
+function vToday(){const k=dk(),dn=S.done[k]||{},c=doneCount(k),n=new Date(),m=n.getHours()*60+n.getMinutes();
+let cur=-1;B.forEach((b,i)=>{if(mins(tOf(b))<=m)cur=i});
+const pct=Math.round(c/B.length*100);
+let h=`<h1>Today</h1><p class="mute">${n.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</p>
+<div class="card"><div class="row" style="justify-content:space-between"><b>${c} of ${B.length} done</b><span class="pill">Streak: ${streak()} day${streak()==1?"":"s"}</span></div>
+<div class="bar"><i style="width:${pct}%"></i></div>
+<p class="mute">A day counts toward your streak at 50% or more. 100% is the target, 50% is the minimum, 0% is not a habit.</p>
+<div class="row" style="margin-top:8px"><button id="al" class="${S.alarm?"on":""}">Alarms ${S.alarm?"on":"off"}</button>
+<button id="mn" class="${S.min?"on":""}">50% mode ${S.min?"on":"off"}</button>
+<button id="ed" class="${edit?"on":""}">${edit?"Done editing":"Edit times"}</button></div>
+<p class="mute" style="margin-top:8px">Alarms ring only while this page is open. For alarms that ring when your phone is locked, set the key times in your phone’s clock app too.</p></div>`;
+B.forEach((b,i)=>{const d=dn[b.id];
+h+=`<div class="blk ${i===cur?"now":""} ${d?"dn":""}"><button class="chk ${d?"on":""}" data-a="ck" data-i="${b.id}" aria-label="Mark ${esc(b.n)} done">${d?"✓":""}</button>
+<div class="tm">${edit?`<input type="time" value="${tOf(b)}" data-a="tt" data-i="${b.id}">`:tOf(b)}</div>
+<div><div class="nm">${b.n}${i===cur?' <span class="pill">now</span>':""}</div><div class="mute">${b.d}</div></div></div>`});
+return h}
+
+function vWk(){const[tt,ex]=W[wd],day=dk(),w=S.wk[day]||{sets:{},reps:0};
+let h=`<h1>Workout</h1>
+<div class="card"><div id="tl" class="mute">Pick a time</div><div id="tm" class="big">0:00</div><div class="bar"><i id="tp" style="width:0"></i></div>
+<div class="grid3">${[["1 min",60],["15 min",900],["30 min",1800],["1 hour",3600],["2 hours",7200],["Rest 60s",60],["Rest 90s",90]].map(([l,s])=>`<button data-a="pt" data-s="${s}" data-l="${l}">${l}</button>`).join("")}</div>
+<div class="row" style="margin-top:8px"><button data-a="tp">Pause / resume</button><button data-a="tr">Reset</button></div></div>
+<div class="row" style="margin:8px 0">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d,i)=>`<button class="${i===wd?"on":""}" data-a="wd" data-i="${i}" style="padding:8px 10px">${d}</button>`).join("")}</div>
+<h2>${tt}</h2><p class="mute">Reps today: <b>${w.reps}</b>${S.min?" · 50% mode: half the sets":""}</p>`;
+if(!ex.length)h+=`<div class="card">Rest day. Light walking and gentle stretching only.</div>`;
+ex.forEach((e,i)=>{const sets=S.min?Math.ceil(e[1]/2):e[1],d=w.sets[e[0]]||0,u=e[3]==="s"?" sec":"";
+h+=`<button class="ex card ${i===ax?"sel":""}" data-a="ex" data-i="${i}"><span><b>${e[0]}</b><br><span class="mute">${sets} × ${e[2]}${u}</span></span><span class="${d>=sets?"w":""}">${d>=sets?"✓ ":""}${d}/${sets}</span></button>`;
+if(i===ax){const hold=e[3]==="s";
+h+=`<div class="card" style="border-color:var(--acc)">${hold?`<button class="p" data-a="hold" data-s="${e[2]}" data-l="${e[0]}" style="width:100%">Start ${e[2]}s hold</button>`:`<div class="big">${rc}</div><p class="mute" style="text-align:center">Target ${e[2]} reps</p>
+<div class="grid2"><button class="p" data-a="rep" data-n="1" style="min-height:64px;font-size:22px">+1</button><button data-a="rep" data-n="-1">−1</button></div>`}
+<button class="p" data-a="set" data-i="${i}" style="width:100%;margin-top:8px">Set done${hold?"":" (log "+rc+" reps)"}</button></div>`}});
+h+=`<details class="card"><summary>Workout rules</summary><ul class="guide"><li>Warm up 5 minutes first.</li><li>Rest 60–90 seconds between sets.</li><li>Form beats numbers. When it gets easy, add reps.</li><li>Sick, injured or in sharp pain: rest instead.</li></ul></details>`;
+return h}
+
+function rcalc(d,en,sl,x){en=+en;sl=+sl;x=+x;if(!en||!sl||!x||en===sl)return null;const risk=d==="Buy"?en-sl:sl-en;if(risk<=0)return null;return +(((d==="Buy"?x-en:en-x))/risk).toFixed(2)}
+function vTr(){const t=S.trades,cl=t.filter(x=>x.r!=null),wins=cl.filter(x=>x.r>0).length,tot=cl.reduce((a,x)=>a+x.r,0),pl=t.filter(x=>x.plan==="Yes").length;
+let h=`<h1>Trade journal</h1>
+<div class="card"><div class="grid3"><div><div class="mute">Trades</div><b style="font-size:22px">${t.length}</b></div><div><div class="mute">Win rate</div><b style="font-size:22px">${cl.length?Math.round(wins/cl.length*100)+"%":"–"}</b></div><div><div class="mute">Total R</div><b style="font-size:22px" class="${tot>0?"w":tot<0?"l":""}">${tot.toFixed(2)}</b></div></div>
+<p class="mute" style="margin-top:6px">Followed plan: ${t.length?Math.round(pl/t.length*100)+"%":"–"}. This number matters more than win rate.</p></div>
+<details class="card"><summary>How to journal a trade</summary><ol class="guide"><li><b>Before:</b> write the setup, why you are taking it, entry, stop loss and take profit. If you can’t explain it in one sentence, skip it.</li><li><b>Risk:</b> risk the same small amount each trade (1% or less). R means your risk. A trade that makes twice your risk is +2R.</li><li><b>After:</b> record the exit. The app works out R for you.</li><li><b>Honesty check:</b> did you follow your plan? How did you feel? Wins that broke the plan are still mistakes.</li><li><b>Lesson:</b> one line. Review all trades weekly and look for repeated mistakes.</li></ol></details>
+<div class="card"><h2 style="margin-top:0">New trade</h2>
+<div class="grid2"><div><label>Asset</label><input id="ta" placeholder="EURUSD, BTC, Gold"></div><div><label>Direction</label><select id="td"><option>Buy</option><option>Sell</option></select></div>
+<div><label>Timeframe</label><input id="tt" placeholder="15m, 1h, 4h"></div><div><label>Setup used</label><input id="ts" placeholder="Breakout, support bounce"></div>
+<div><label>Entry price</label><input id="te" type="number" step="any" inputmode="decimal"></div><div><label>Stop loss</label><input id="tl2" type="number" step="any" inputmode="decimal"></div>
+<div><label>Take profit</label><input id="tpf" type="number" step="any" inputmode="decimal"></div><div><label>Exit price (when closed)</label><input id="tx" type="number" step="any" inputmode="decimal"></div>
+<div><label>Amount risked</label><input id="tri" placeholder="e.g. $5 or 1%"></div><div><label>Followed my plan?</label><select id="tpl"><option>Yes</option><option>No</option></select></div></div>
+<p id="rr" class="mute" style="margin-top:8px">Planned R:R and result R show here.</p>
+<label>Why did I take this trade?</label><textarea id="tw"></textarea>
+<label>How did I feel?</label><select id="tem"><option>Calm</option><option>Confident</option><option>Fearful</option><option>Greedy</option><option>Impatient</option><option>Revenge</option><option>Bored</option></select>
+<label>Lesson from this trade</label><textarea id="tle"></textarea>
+<button class="p" data-a="st" style="width:100%;margin-top:10px">Save trade</button></div><h2>History</h2>`;
+if(!t.length)h+=`<p class="mute">No trades yet. Log your next trade, even a loss.</p>`;
+t.slice().reverse().forEach(x=>{h+=`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(x.a||"Trade")} · ${x.d}</b><span class="${x.r>0?"w":x.r<0?"l":""}">${x.r==null?"open":(x.r>0?"+":"")+x.r+"R"}</span></div>
+<p class="mute">${x.date} · ${esc(x.tf||"")} ${esc(x.s||"")} · Plan: ${x.plan} · Felt: ${x.em}</p>
+${x.w?`<p><b>Why:</b> ${esc(x.w)}</p>`:""}${x.le?`<p><b>Lesson:</b> ${esc(x.le)}</p>`:""}
+${x.r==null?`<div class="row"><input type="number" step="any" inputmode="decimal" id="cx${x.id}" placeholder="Exit price" style="flex:1"><button data-a="cl" data-i="${x.id}">Close trade</button></div>`:""}
+<button data-a="dt" data-i="${x.id}" style="margin-top:6px">${pdel===x.id?"Tap again to delete":"Delete"}</button></div>`});
+return h}
+
+const PH={Idea:"The idea, why it matters, and the first small step.",Day:"What went well? What slipped? What will I do tomorrow?",Workout:"Exercises, reps hit, energy from 1 to 10, how it felt.",Other:"Anything else."};
+function vJn(){let n=S.notes.filter(x=>tf==="all"||x.t===tf);
+let h=`<h1>Journal</h1><div class="card"><div class="row">${["Idea","Day","Workout","Other"].map(t=>`<button class="${nt===t?"on":""}" data-a="nt" data-i="${t}">${t}</button>`).join("")}</div>
+<textarea id="nx" placeholder="${PH[nt]}" style="margin-top:8px;min-height:120px"></textarea><button class="p" data-a="sn" style="width:100%;margin-top:8px">Save entry</button></div>
+<div class="row" style="margin:8px 0">${["all","Idea","Day","Workout","Other"].map(t=>`<button class="${tf===t?"on":""}" data-a="nf" data-i="${t}" style="padding:8px 10px">${t==="all"?"All":t}</button>`).join("")}</div>`;
+if(!n.length)h+=`<p class="mute">Nothing here yet. Write your first entry above.</p>`;
+n.slice().reverse().forEach(x=>{h+=`<div class="card"><div class="row" style="justify-content:space-between"><span class="pill">${x.t}</span><span class="mute">${x.date}</span></div><p style="white-space:pre-wrap">${esc(x.x)}</p><button data-a="dn" data-i="${x.id}">${pdel===x.id?"Tap again to delete":"Delete"}</button></div>`});
+return h}
+
+function render(){const sy=window.scrollY;$("#v").innerHTML={today:vToday,wk:vWk,tr:vTr,jn:vJn}[tab]();
+$("#nav").innerHTML=nav.map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="tab" data-i="${k}">${l}</button>`).join("");showT();window.scrollTo(0,sy)}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i,k=dk();
+if(a==="tab"){tab=i;pdel=null;render();window.scrollTo(0,0)}
+else if(a==="ck"){S.done[k]=S.done[k]||{};S.done[k][i]=!S.done[k][i];save();render()}
+else if(a==="mn"){S.min=!S.min;save();render()}
+else if(a==="ed"){edit=!edit;render()}
+else if(a==="al"){S.alarm=!S.alarm;if(S.alarm){beep(1);try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(x){}try{await navigator.wakeLock.request("screen")}catch(x){}}save();render()}
+else if(a==="pt"||a==="hold"){startT(+b.dataset.s,b.dataset.l)}
+else if(a==="tp"){if(T.run){T.left=Math.round((T.end-Date.now())/1000);T.run=false}else if(T.left>0){T.end=Date.now()+T.left*1000;T.run=true}showT()}
+else if(a==="tr"){T={end:0,left:0,run:false,label:"",tot:0};showT()}
+else if(a==="wd"){wd=+i;ax=-1;rc=0;render()}
+else if(a==="ex"){ax=ax===+i?-1:+i;rc=0;render()}
+else if(a==="rep"){rc=Math.max(0,rc+ +b.dataset.n);render()}
+else if(a==="set"){const[,ex]=W[wd],e2=ex[+i];S.wk[k]=S.wk[k]||{sets:{},reps:0};const w=S.wk[k];w.sets[e2[0]]=(w.sets[e2[0]]||0)+1;if(e2[3]!=="s")w.reps+=rc;rc=0;save();startT(60,"Rest");render()}
+else if(a==="st"){const v=id=>$("#"+id).value,d=v("td"),en=v("te"),sl=v("tl2"),x=v("tx");
+S.trades.push({id:Date.now(),date:k,a:v("ta"),d,tf:v("tt"),s:v("ts"),en,sl,tpf:v("tpf"),x,ri:v("tri"),plan:v("tpl"),w:v("tw"),em:v("tem"),le:v("tle"),r:rcalc(d,en,sl,x)});save();render()}
+else if(a==="cl"){const t=S.trades.find(z=>z.id==i),x=$("#cx"+i).value;if(x){t.x=x;t.r=rcalc(t.d,t.en,t.sl,x);save();render()}}
+else if(a==="dt"){if(pdel===+i){S.trades=S.trades.filter(z=>z.id!==+i);pdel=null;save()}else pdel=+i;render()}
+else if(a==="nt"){nt=i;const v=$("#nx").value;render();$("#nx").value=v}
+else if(a==="nf"){tf=i;render()}
+else if(a==="sn"){const x=$("#nx").value.trim();if(x){S.notes.push({id:Date.now(),t:nt,x,date:k});save();render()}}
+else if(a==="dn"){if(pdel===+i){S.notes=S.notes.filter(z=>z.id!==+i);pdel=null;save()}else pdel=+i;render()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.a==="tt"&&t.value){S.times[t.dataset.i]=t.value;save()}});
+document.addEventListener("input",e=>{if(tab!=="tr"||!$("#rr"))return;const v=id=>$("#"+id).value,d=v("td"),en=v("te"),sl=v("tl2");
+const p=rcalc(d,en,sl,v("tpf")),r=rcalc(d,en,sl,v("tx"));
+$("#rr").textContent=(p!=null?"Planned reward: "+p+"R. ":"Enter entry, stop loss and take profit for planned R. ")+(r!=null?"Result: "+r+"R.":"")});
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
